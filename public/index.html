@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MacroScrape — Premium CalorieNinjas API Wrapper</title>
+  <meta name="description" content="A gorgeous, state-of-the-art natural language nutrition facts parser and REST API wrapper. Parse raw text and get structured nutrition JSON instantly.">
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="glow-bg-1"></div>
+  <div class="glow-bg-2"></div>
+
+  <main class="app-container">
+    
+    <!-- Top Header -->
+    <header class="main-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i data-lucide="zap" class="pulse-icon"></i>
+        </div>
+        <div class="logo-text">
+          <span class="logo-title">API<span class="highlight-text">Macro</span></span>
+          <span class="logo-subtitle">CalorieNinjas Scraper & Wrapper</span>
+        </div>
+      </div>
+      <div class="header-badge">
+        <span class="badge-dot"></span>
+        <span class="badge-label">API Status: Unrestricted</span>
+      </div>
+    </header>
+
+    <!-- Main Content Section Grid -->
+    <div class="dashboard-grid">
+      
+      <!-- LEFT COLUMN: Input and Analytical Breakdown -->
+      <section class="left-column">
+        
+        <!-- Search/NLP Input Card -->
+        <div class="glass-card input-card">
+          <div class="card-header">
+            <div class="icon-label">
+              <i data-lucide="message-square" class="header-icon green"></i>
+              <h2>Natural Language Scraper</h2>
+            </div>
+            <span class="card-helper">Enter foods & weights in plain English</span>
+          </div>
+          
+          <div class="input-wrapper">
+            <textarea 
+              id="nlp-input" 
+              placeholder="e.g. 50g of french fries and a 12oz ribeye steak"
+              rows="3"
+              required
+            >50g of french fries</textarea>
+            <button id="submit-btn" class="primary-btn">
+              <span id="btn-text">Parse Nutrition</span>
+              <i data-lucide="sparkles" id="btn-icon"></i>
+              <div id="btn-spinner" class="spinner hidden"></div>
+            </button>
+          </div>
+
+          <!-- Suggestion Badges -->
+          <div class="suggestions-container">
+            <span class="suggestion-title">Try these:</span>
+            <div class="suggestion-tags">
+              <button class="tag-btn" data-query="50g of french fries">50g french fries</button>
+              <button class="tag-btn" data-query="1 large apple & 150g chicken breast">Apple & 150g Chicken</button>
+              <button class="tag-btn" data-query="3 eggs, 2 slices of bacon & a cup of coffee">Bacon & Eggs Breakfast</button>
+              <button class="tag-btn" data-query="1 scoop whey protein and 200ml almond milk">Protein Shake</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Initial Placeholder Welcome screen -->
+        <div id="welcome-state" class="glass-card welcome-card">
+          <div class="welcome-content">
+            <i data-lucide="chef-hat" class="welcome-icon"></i>
+            <h3>Ready to Analyze</h3>
+            <p>Input a custom food query above or select one of the suggestions to see macro tracking, dynamic breakdowns, and the FDA nutrition label update in real time.</p>
+          </div>
+        </div>
+
+        <!-- Dynamic Visual Summary (hidden initially) -->
+        <div id="dashboard-results" class="results-group hidden">
+          
+          <!-- Key Macro Cards -->
+          <div class="macro-cards-grid">
+            
+            <!-- Calories -->
+            <div class="glass-card macro-card cal-card">
+              <div class="macro-head">
+                <span class="macro-label">Calories</span>
+                <i data-lucide="flame" class="card-icon red"></i>
+              </div>
+              <div class="macro-value"><span id="total-calories">0</span><span class="unit">kcal</span></div>
+              <div class="macro-bar-container">
+                <div class="macro-bar red-fill" id="cal-progress" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Protein -->
+            <div class="glass-card macro-card protein-card">
+              <div class="macro-head">
+                <span class="macro-label">Protein</span>
+                <i data-lucide="activity" class="card-icon blue"></i>
+              </div>
+              <div class="macro-value"><span id="total-protein">0</span><span class="unit">g</span></div>
+              <div class="macro-bar-container">
+                <div class="macro-bar blue-fill" id="protein-progress" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Carbs -->
+            <div class="glass-card macro-card carbs-card">
+              <div class="macro-head">
+                <span class="macro-label">Carbs</span>
+                <i data-lucide="wheat" class="card-icon orange"></i>
+              </div>
+              <div class="macro-value"><span id="total-carbs">0</span><span class="unit">g</span></div>
+              <div class="macro-bar-container">
+                <div class="macro-bar orange-fill" id="carbs-progress" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Fat -->
+            <div class="glass-card macro-card fats-card">
+              <div class="macro-head">
+                <span class="macro-label">Total Fat</span>
+                <i data-lucide="droplet" class="card-icon magenta"></i>
+              </div>
+              <div class="macro-value"><span id="total-fat">0</span><span class="unit">g</span></div>
+              <div class="macro-bar-container">
+                <div class="macro-bar magenta-fill" id="fats-progress" style="width: 0%"></div>
+              </div>
+            </div>
+            
+          </div>
+
+          <!-- Parsed Items Table Card -->
+          <div class="glass-card items-card">
+            <div class="card-header">
+              <div class="icon-label">
+                <i data-lucide="list-ordered" class="header-icon blue"></i>
+                <h2>Recognized Ingredients</h2>
+              </div>
+              <span class="badge" id="items-count">0 items</span>
+            </div>
+            <div class="table-scroll">
+              <table class="premium-table">
+                <thead>
+                  <tr>
+                    <th>Food Item</th>
+                    <th>Serving Size</th>
+                    <th>Calories</th>
+                    <th class="macro-th">Protein</th>
+                    <th class="macro-th">Carbs</th>
+                    <th class="macro-th">Fat</th>
+                  </tr>
+                </thead>
+                <tbody id="items-table-body">
+                  <!-- Injected via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Realistic CSS Nutrition Facts Label -->
+      <section class="right-column">
+        
+        <!-- Tabs Selector -->
+        <div class="tab-controls glass-card">
+          <button class="tab-btn active" data-tab="nutrition-tab">
+            <i data-lucide="file-text"></i>
+            <span>Nutrition Facts</span>
+          </button>
+          <button class="tab-btn" data-tab="json-tab">
+            <i data-lucide="code-2"></i>
+            <span>Developer JSON</span>
+          </button>
+        </div>
+
+        <!-- Tab content 1: FDA Nutrition facts label -->
+        <div id="nutrition-tab" class="tab-pane active">
+          <div class="glass-card label-card">
+            
+            <!-- FDA Style Label -->
+            <div class="nutrition-label">
+              <h1 class="label-title">Nutrition Facts</h1>
+              
+              <div class="label-header-divider"></div>
+              
+              <div class="serving-size-info">
+                <span>Serving size</span>
+                <span class="bold" id="label-serving-size">0g</span>
+              </div>
+              
+              <div class="label-thick-divider"></div>
+              
+              <div class="calories-header">
+                <div>
+                  <div class="bold-large">Amount per serving</div>
+                  <div class="calories-title">Calories</div>
+                </div>
+                <div class="calories-value" id="label-calories">0</div>
+              </div>
+              
+              <div class="label-medium-divider"></div>
+              
+              <div class="daily-value-header text-right bold">
+                % Daily Value*
+              </div>
+              
+              <div class="label-thin-divider"></div>
+              
+              <!-- Total Fat -->
+              <div class="nutrient-row">
+                <div>
+                  <span class="bold">Total Fat</span>
+                  <span id="label-fat">0g</span>
+                </div>
+                <span class="bold" id="label-fat-dv">0%</span>
+              </div>
+              
+              <div class="label-thin-divider sub-nutrient"></div>
+              
+              <!-- Saturated Fat -->
+              <div class="nutrient-row indent-1">
+                <div>
+                  <span>Saturated Fat</span>
+                  <span id="label-sat-fat">0g</span>
+                </div>
+                <span class="bold" id="label-sat-fat-dv">0%</span>
+              </div>
+              
+              <div class="label-thin-divider"></div>
+              
+              <!-- Cholesterol -->
+              <div class="nutrient-row">
+                <div>
+                  <span class="bold">Cholesterol</span>
+                  <span id="label-cholesterol">0mg</span>
+                </div>
+                <span class="bold" id="label-cholesterol-dv">0%</span>
+              </div>
+              
+              <div class="label-thin-divider"></div>
+              
+              <!-- Sodium -->
+              <div class="nutrient-row">
+                <div>
+                  <span class="bold">Sodium</span>
+                  <span id="label-sodium">0mg</span>
+                </div>
+                <span class="bold" id="label-sodium-dv">0%</span>
+              </div>
+              
+              <div class="label-thin-divider"></div>
+              
+              <!-- Total Carbohydrates -->
+              <div class="nutrient-row">
+                <div>
+                  <span class="bold">Total Carbohydrate</span>
+                  <span id="label-carbs">0g</span>
+                </div>
+                <span class="bold" id="label-carbs-dv">0%</span>
+              </div>
+              
+              <div class="label-thin-divider sub-nutrient"></div>
+              
+              <!-- Dietary Fiber -->
+              <div class="nutrient-row indent-1">
+                <div>
+                  <span>Dietary Fiber</span>
+                  <span id="label-fiber">0g</span>
+                </div>
+                <span class="bold" id="label-fiber-dv">0%</span>
+              </div>
+              
+              <div class="label-thin-divider sub-nutrient"></div>
+              
+              <!-- Total Sugars -->
+              <div class="nutrient-row indent-1">
+                <div>
+                  <span>Total Sugars</span>
+                  <span id="label-sugar">0g</span>
+                </div>
+                <span></span>
+              </div>
+              
+              <div class="label-thin-divider"></div>
+              
+              <!-- Protein -->
+              <div class="nutrient-row">
+                <div>
+                  <span class="bold">Protein</span>
+                  <span id="label-protein">0g</span>
+                </div>
+                <span></span>
+              </div>
+              
+              <div class="label-thick-divider"></div>
+              
+              <div class="nutrient-row small-text">
+                <div>
+                  <span>Potassium</span>
+                  <span id="label-potassium">0mg</span>
+                </div>
+                <span id="label-potassium-dv">0%</span>
+              </div>
+              
+              <div class="label-medium-divider"></div>
+              
+              <div class="label-footer-note">
+                * The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.
+              </div>
+              
+            </div>
+            
+          </div>
+        </div>
+
+        <!-- Tab content 2: Developer REST API json response -->
+        <div id="json-tab" class="tab-pane">
+          <div class="glass-card json-card">
+            <div class="card-header json-header">
+              <div class="icon-label">
+                <i data-lucide="code" class="header-icon yellow"></i>
+                <h2>REST API Response JSON</h2>
+              </div>
+              <button id="copy-json-btn" class="secondary-btn btn-sm">
+                <i data-lucide="copy" class="btn-sm-icon"></i>
+                <span>Copy JSON</span>
+              </button>
+            </div>
+            
+            <div class="api-info-strip">
+              <span class="method">GET</span>
+              <span class="endpoint-url" id="endpoint-display">http://localhost:3000/api/nutrition?query=50g of french fries</span>
+            </div>
+            
+            <div class="json-code-container">
+              <pre><code id="json-viewer">// Enter a query to fetch REST response...</code></pre>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- Interactive Footer -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span>Designed for developers & calorie tracking enthusiasts.</span>
+      </div>
+      <div class="footer-right">
+        <span>Integrate: <code>curl -H "Origin: https://calorieninjas.com" "https://api.calorieninjas.com/v1/nutrition"</code></span>
+      </div>
+    </footer>
+
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "api-macro",
+  "version": "1.0.0",
+  "description": "Sleek natural language nutrition facts parser and API wrapper for CalorieNinjas",
+  "main": "lib/calorieninjas.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "nutrition",
+    "calorieninjas",
+    "scraper",
+    "natural-language",
+    "api-wrapper",
+    "macro-tracking"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
